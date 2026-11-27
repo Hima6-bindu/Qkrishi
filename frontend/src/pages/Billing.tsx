@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CreditCard, Lock, Check, ArrowLeft, Shield, Zap, Crown } from 'lucide-react';
 import { useSubscription } from '../contexts/SubscriptionContext';
+import { authApi } from '../services/api';
 
 export default function Billing() {
   const navigate = useNavigate();
@@ -33,10 +34,35 @@ export default function Billing() {
     setLoading(true);
 
     try {
-      // Simulate payment processing
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      const userEmail = localStorage.getItem('user_email');
+      if (!userEmail) {
+        alert('Please sign in first');
+        navigate('/signin');
+        return;
+      }
+
+      // Prepare payment data
+      const paymentData: any = {
+        payment_method: paymentMethod,
+      };
+
+      if (paymentMethod === 'card') {
+        paymentData.card_number = formData.cardNumber;
+        paymentData.card_expiry = `${formData.expiryMonth}/${formData.expiryYear}`;
+        paymentData.card_cvv = formData.cvv;
+      } else if (paymentMethod === 'upi') {
+        paymentData.upi_id = formData.upiId;
+      } else if (paymentMethod === 'netbanking') {
+        paymentData.bank_name = formData.bankName;
+      }
+
+      // Call REAL backend API to process payment and upgrade
+      await authApi.upgradeToPremium(userEmail, paymentData);
       
-      // Upgrade to premium
+      // Update localStorage
+      localStorage.setItem('subscription_plan', 'premium');
+      
+      // Reload subscription context
       upgradeToPremium();
       
       // Show success
@@ -44,8 +70,12 @@ export default function Billing() {
       
       // Redirect to problems
       navigate('/problems');
-    } catch (error) {
-      alert('Payment failed. Please try again.');
+    } catch (error: any) {
+      if (error.response?.data?.detail) {
+        alert(`Payment failed: ${error.response.data.detail}`);
+      } else {
+        alert('Payment failed. Please try again.');
+      }
     } finally {
       setLoading(false);
     }

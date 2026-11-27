@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Lock, User, Atom, Sparkles, ArrowRight, Check } from 'lucide-react';
 import { useEffect } from 'react';
+import { authApi } from '../services/api';
 
 export default function SignUp() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     fullName: '',
+    username: '',
     email: '',
     password: '',
     confirmPassword: ''
@@ -53,17 +55,28 @@ export default function SignUp() {
     setLoading(true);
 
     try {
-      // For demo purposes - simulate registration
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      // Call REAL backend API
+      const user = await authApi.signUp({
+        email: formData.email,
+        username: formData.username,
+        full_name: formData.fullName,
+        password: formData.password,
+      });
       
-      localStorage.setItem('user_email', formData.email);
-      localStorage.setItem('user_name', formData.fullName);
+      // Store user data - user starts as FREE by default
+      localStorage.setItem('user_email', user.email);
+      localStorage.setItem('user_name', user.full_name || user.username);
       localStorage.setItem('is_authenticated', 'true');
+      localStorage.setItem('subscription_plan', user.subscription_plan); // Will be 'free'
       
       // Show success and redirect
       navigate('/dashboard');
-    } catch (err) {
-      setError('Registration failed. Please try again.');
+    } catch (err: any) {
+      if (err.response?.data?.detail) {
+        setError(err.response.data.detail);
+      } else {
+        setError('Registration failed. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -119,6 +132,25 @@ export default function SignUp() {
                   value={formData.fullName}
                   onChange={handleChange}
                   placeholder="John Doe"
+                  className="input-field pl-12"
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Username Field */}
+            <div>
+              <label className="block text-sm font-bold mb-2 text-gray-300">
+                Username
+              </label>
+              <div className="relative">
+                <User className="absolute left-4 top-1/2 transform -translate-y-1/2 text-cyan-400 w-5 h-5" />
+                <input
+                  type="text"
+                  name="username"
+                  value={formData.username}
+                  onChange={handleChange}
+                  placeholder="johndoe123"
                   className="input-field pl-12"
                   required
                 />

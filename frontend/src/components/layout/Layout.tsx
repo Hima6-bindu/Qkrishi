@@ -20,6 +20,7 @@ export default function Layout() {
     localStorage.removeItem('is_authenticated');
     localStorage.removeItem('user_email');
     localStorage.removeItem('user_name');
+    localStorage.removeItem('subscription_plan'); // Clear subscription too
     setIsAuthenticated(false);
     navigate('/signin');
   };
@@ -84,6 +85,7 @@ export default function Layout() {
                     <User className="w-4 h-4 text-cyan-400" />
                     <span className="text-sm font-semibold">{userName || 'User'}</span>
                   </div>
+                  
                   <button
                     onClick={handleSignOut}
                     className="flex items-center space-x-2 px-4 py-2 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 border-2 border-transparent transition-all duration-300"

@@ -19,6 +19,29 @@ const api = axios.create({
   },
 });
 
+// Auth APIs
+export const authApi = {
+  signUp: async (data: { email: string; username: string; full_name: string; password: string }) => {
+    const response = await api.post('/auth/signup', data);
+    return response.data;
+  },
+  
+  signIn: async (data: { email: string; password: string }) => {
+    const response = await api.post('/auth/signin', data);
+    return response.data;
+  },
+  
+  upgradeToPremium: async (email: string, paymentData: any) => {
+    const response = await api.post(`/auth/upgrade-to-premium?user_email=${email}`, paymentData);
+    return response.data;
+  },
+  
+  getCurrentUser: async (email: string) => {
+    const response = await api.get(`/auth/me?user_email=${email}`);
+    return response.data;
+  },
+};
+
 // Problem APIs
 export const problemsApi = {
   list: async (filters?: ProblemFilters) => {

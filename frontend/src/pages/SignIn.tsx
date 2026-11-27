@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Lock, Atom, Sparkles, ArrowRight } from 'lucide-react';
 import { useEffect } from 'react';
+import { authApi } from '../services/api';
 
 export default function SignIn() {
   const navigate = useNavigate();
@@ -24,20 +25,25 @@ export default function SignIn() {
     setLoading(true);
 
     try {
-      // For demo purposes - simulate login
-      if (email && password) {
-        localStorage.setItem('user_email', email);
-        localStorage.setItem('is_authenticated', 'true');
-        
-        // Simulate API delay
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
-        navigate('/dashboard');
+      // Call REAL backend API
+      const user = await authApi.signIn({
+        email,
+        password,
+      });
+      
+      // Store user data with subscription status from database
+      localStorage.setItem('user_email', user.email);
+      localStorage.setItem('user_name', user.full_name || user.username);
+      localStorage.setItem('is_authenticated', 'true');
+      localStorage.setItem('subscription_plan', user.subscription_plan); // Real from DB
+      
+      navigate('/dashboard');
+    } catch (err: any) {
+      if (err.response?.status === 401) {
+        setError('Invalid email or password');
       } else {
-        setError('Please enter email and password');
+        setError('Login failed. Please try again.');
       }
-    } catch (err) {
-      setError('Login failed. Please try again.');
     } finally {
       setLoading(false);
     }
