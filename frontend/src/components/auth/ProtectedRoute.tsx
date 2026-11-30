@@ -1,33 +1,32 @@
-import { Navigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { Atom } from 'lucide-react';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
 }
 
 export default function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const { isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
 
-  useEffect(() => {
-    // Check if user is authenticated
-    const auth = localStorage.getItem('is_authenticated') === 'true';
-    setIsAuthenticated(auth);
-  }, []);
-
-  // Loading state
-  if (isAuthenticated === null) {
+  if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-black">
-        <div className="animate-spin w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full"></div>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-black text-cyan-400">
+        <div className="relative flex items-center justify-center">
+          <div className="w-16 h-16 rounded-full border-2 border-cyan-500/20 border-t-cyan-400 animate-spin"></div>
+          <Atom className="w-8 h-8 text-cyan-400 absolute animate-pulse" />
+        </div>
+        <p className="mt-4 text-sm font-medium tracking-widest uppercase text-gray-400">
+          Initializing Quantum Workspace...
+        </p>
       </div>
     );
   }
 
-  // Not authenticated - redirect to sign in
   if (!isAuthenticated) {
-    return <Navigate to="/signin" replace />;
+    return <Navigate to="/signin" state={{ from: location }} replace />;
   }
 
-  // Authenticated - show content
   return <>{children}</>;
 }

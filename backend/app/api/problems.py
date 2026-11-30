@@ -114,16 +114,29 @@ async def get_problem(
 ):
     """
     Get full details of a specific problem by problem_id (e.g., 'A01', 'E01').
-    Solution is only available for premium subscribers ($50/month plan).
+    Solution and reference implementation are only available for premium subscribers ($50/month plan).
     """
-    problem = db.query(Problem).filter(Problem.problem_id == problem_id).first()
+    # Support both A01 and legacy E01 aliases
+    problem = db.query(Problem).filter(
+        or_(
+            Problem.problem_id == problem_id,
+            and_(problem_id.upper() == "E01", Problem.problem_id == "A01"),
+            and_(problem_id.upper() == "A01", Problem.problem_id == "E01")
+        )
+    ).first()
     
     if not problem:
         raise HTTPException(status_code=404, detail=f"Problem {problem_id} not found")
     
-    # For non-premium users, hide the solution
-    if user_subscription_status != "premium":
+    # Check if user has active premium status
+    is_premium = bool(user_subscription_status and user_subscription_status.strip().lower() == "premium")
+    
+    # For non-premium users, strictly redact all solution details
+    if not is_premium:
         problem.full_solution = None
+        problem.reference_qiskit_code = None
+        problem.reference_circuit = None
+        problem.solution_circuit_explanation = None
     
     return problem
 
@@ -135,7 +148,14 @@ async def get_problem_hints(
     db: Session = Depends(get_db)
 ):
     """Get ordered hints for a problem."""
-    problem = db.query(Problem).filter(Problem.problem_id == problem_id).first()
+    # Support both A01 and legacy E01 aliases
+    problem = db.query(Problem).filter(
+        or_(
+            Problem.problem_id == problem_id,
+            and_(problem_id.upper() == "E01", Problem.problem_id == "A01"),
+            and_(problem_id.upper() == "A01", Problem.problem_id == "E01")
+        )
+    ).first()
     
     if not problem:
         raise HTTPException(status_code=404, detail=f"Problem {problem_id} not found")

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import type { 
-  Problem, 
+  User,
   ProblemDetails, 
   Category, 
   Hint,
@@ -21,23 +21,59 @@ const api = axios.create({
 
 // Auth APIs
 export const authApi = {
-  signUp: async (data: { email: string; username: string; full_name: string; password: string }) => {
+  signUp: async (data: { email: string; username: string; full_name: string; password: string }): Promise<User> => {
     const response = await api.post('/auth/signup', data);
     return response.data;
   },
   
-  signIn: async (data: { email: string; password: string }) => {
+  signIn: async (data: { email: string; password: string }): Promise<User> => {
     const response = await api.post('/auth/signin', data);
     return response.data;
   },
   
   upgradeToPremium: async (email: string, paymentData: any) => {
-    const response = await api.post(`/auth/upgrade-to-premium?user_email=${email}`, paymentData);
+    const response = await api.post(`/auth/upgrade-to-premium?user_email=${encodeURIComponent(email)}`, paymentData);
     return response.data;
   },
   
-  getCurrentUser: async (email: string) => {
-    const response = await api.get(`/auth/me?user_email=${email}`);
+  getCurrentUser: async (email: string): Promise<User> => {
+    const response = await api.get(`/auth/me?user_email=${encodeURIComponent(email)}`);
+    return response.data;
+  },
+};
+
+// Subscription & Payment APIs
+export const subscriptionApi = {
+  getMerchantConfig: async () => {
+    const response = await api.get('/subscription/merchant-config');
+    return response.data;
+  },
+  
+  processPayment: async (data: {
+    user_email: string;
+    payment_method: string;
+    amount?: number;
+    currency?: string;
+    card_number?: string;
+    card_name?: string;
+    card_expiry?: string;
+    card_cvv?: string;
+    upi_id?: string;
+    upi_utr_ref?: string;
+    bank_name?: string;
+    bank_reference?: string;
+  }) => {
+    const response = await api.post('/subscription/process-payment', data);
+    return response.data;
+  },
+  
+  getTransactions: async (email: string) => {
+    const response = await api.get(`/subscription/transactions?user_email=${encodeURIComponent(email)}`);
+    return response.data;
+  },
+  
+  getPlans: async () => {
+    const response = await api.get('/subscription/plans');
     return response.data;
   },
 };

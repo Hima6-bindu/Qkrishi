@@ -47,18 +47,18 @@ def create_categories(db):
     return {cat.code: cat for cat in categories}
 
 
-def create_two_site_hopping_problem(db, category_e):
+def create_two_site_hopping_problem(db, category_a):
     """
     Create the COMPLETE two-site hopping problem (E01).
     This is the first demonstration problem with full content.
     """
     problem = Problem(
-        problem_id="E01",
+        problem_id="A01",
         title="Two-Site Quantum Hopping",
         version="1.0.0",
-        category_id=category_e.id,
+        category_id=category_a.id,
         difficulty=DifficultyLevel.BEGINNER,
-        tags=["hopping", "time-evolution", "single-qubit", "analytical"],
+        tags=["qubit-states", "gates", "hopping", "time-evolution", "single-qubit", "analytical"],
         
         # Learning Design
         learning_objectives="Understand how a particle hopping between two sites can be modeled as a two-level quantum system, derive the time-evolution probabilities analytically, and implement the equivalent quantum circuit using rotation gates.",
@@ -293,7 +293,7 @@ For J = t = ℏ = 1:
         db.add(hint)
     
     db.commit()
-    print(f"✓ Created complete problem E01: Two-Site Quantum Hopping with {len(hints_data)} hints")
+    print(f"✓ Created complete problem A01: Two-Site Quantum Hopping with {len(hints_data)} hints")
     return problem
 
 
@@ -304,8 +304,8 @@ def create_scaffolded_problems(db, categories):
     """
     problems_data = []
     
-    # Category A: Qubit States, Gates & Measurement (12 problems)
-    for i in range(1, 13):
+    # Category A: Qubit States, Gates & Measurement (12 problems, A01 already created)
+    for i in range(2, 13):
         problems_data.append({
             "problem_id": f"A{i:02d}",
             "category": "A",
@@ -348,8 +348,8 @@ def create_scaffolded_problems(db, categories):
             "tags": ["two-level", "rabi", "driven-system"],
         })
     
-    # Category E: Lattice Models (12 problems, E01 already created)
-    for i in range(2, 13):
+    # Category E: Lattice Models & Quantum Hopping (12 problems)
+    for i in range(1, 13):
         problems_data.append({
             "problem_id": f"E{i:02d}",
             "category": "E",
@@ -459,7 +459,7 @@ def seed_database():
         categories = create_categories(db)
         
         # Create complete demonstration problem (E01)
-        create_two_site_hopping_problem(db, categories["E"])
+        create_two_site_hopping_problem(db, categories["A"])
         
         # Create remaining 99 scaffolded problems
         create_scaffolded_problems(db, categories)

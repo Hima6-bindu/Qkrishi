@@ -146,7 +146,14 @@ class QuantumSimulationService:
             execution_time = (time.time() - start_time) * 1000  # Convert to ms
             
             # Get QASM representation
-            qasm = qc.qasm()
+            try:
+                from qiskit.qasm2 import dumps as qasm2_dumps
+                qasm = qasm2_dumps(qc)
+            except Exception:
+                try:
+                    qasm = qc.qasm()
+                except Exception:
+                    qasm = str(qc)
             
             return SimulationResponse(
                 success=True,

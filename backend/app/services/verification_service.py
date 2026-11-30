@@ -45,7 +45,7 @@ class AnalyticalVerificationService:
             )
         
         # Use problem-specific verification if available
-        if problem.problem_id == "E01":  # Two-site hopping
+        if problem.problem_id in ["A01", "E01"] or "hopping" in problem.title.lower():  # Two-site hopping
             return self._verify_two_site_hopping(problem, simulation, physical_parameters)
         
         # Generic verification based on expected probabilities

@@ -28,6 +28,13 @@ app.add_middleware(
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)
 
 
+@app.on_event("startup")
+def on_startup():
+    """Run database initialization and auto-seeding on application startup."""
+    from app.db.database import init_db
+    init_db()
+
+
 @app.get("/")
 async def root():
     """Root endpoint."""

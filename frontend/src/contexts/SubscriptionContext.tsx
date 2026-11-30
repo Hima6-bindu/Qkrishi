@@ -4,23 +4,31 @@ interface SubscriptionContextType {
   isPremium: boolean;
   checkSubscription: () => Promise<void>;
   upgradeToPremium: () => void;
+  setPlan: (plan: string) => void;
 }
 
 const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined);
 
 export function SubscriptionProvider({ children }: { children: ReactNode }) {
-  const [isPremium, setIsPremium] = useState(false);
+  const [isPremium, setIsPremium] = useState<boolean>(() => {
+    const plan = (localStorage.getItem('subscription_plan') || '').trim().toLowerCase();
+    return plan === 'premium';
+  });
 
   const checkSubscription = async () => {
-    // Check localStorage for demo purposes
-    const premium = localStorage.getItem('subscription_plan') === 'premium';
-    setIsPremium(premium);
+    const plan = (localStorage.getItem('subscription_plan') || '').trim().toLowerCase();
+    setIsPremium(plan === 'premium');
   };
 
   const upgradeToPremium = () => {
-    // For demo, just set localStorage
     localStorage.setItem('subscription_plan', 'premium');
     setIsPremium(true);
+  };
+
+  const setPlan = (plan: string) => {
+    const normalized = plan.trim().toLowerCase();
+    localStorage.setItem('subscription_plan', normalized);
+    setIsPremium(normalized === 'premium');
   };
 
   useEffect(() => {
@@ -28,7 +36,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <SubscriptionContext.Provider value={{ isPremium, checkSubscription, upgradeToPremium }}>
+    <SubscriptionContext.Provider value={{ isPremium, checkSubscription, upgradeToPremium, setPlan }}>
       {children}
     </SubscriptionContext.Provider>
   );

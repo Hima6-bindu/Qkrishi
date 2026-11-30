@@ -3,6 +3,15 @@
 export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced' | 'expert';
 export type PublicationStatus = 'draft' | 'review' | 'approved' | 'published';
 
+export interface User {
+  id: number;
+  email: string;
+  username: string;
+  full_name?: string | null;
+  subscription_plan: string;
+  subscription_end?: string | null;
+}
+
 export interface Problem {
   id: number;
   problem_id: string;

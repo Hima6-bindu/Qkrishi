@@ -1,6 +1,5 @@
 from typing import List
 from pydantic_settings import BaseSettings
-from pydantic import validator
 
 
 class Settings(BaseSettings):
@@ -36,10 +35,23 @@ class Settings(BaseSettings):
     # Pagination
     DEFAULT_PAGE_SIZE: int = 20
     MAX_PAGE_SIZE: int = 100
+
+    # Merchant & Billing Account Configuration
+    SUBSCRIPTION_PRICE_USD: float = 50.00
+    MERCHANT_BUSINESS_NAME: str = "Qkrishi Quantum Technologies Ltd"
+    MERCHANT_ACCOUNT_HOLDER: str = "Qkrishi Technologies Private Limited"
+    MERCHANT_UPI_ID: str = "qkrishi.payments@icici"
+    MERCHANT_BANK_NAME: str = "HDFC Bank Ltd"
+    MERCHANT_ACCOUNT_NUMBER: str = "50200087654321"
+    MERCHANT_IFSC_CODE: str = "HDFC0001234"
+    MERCHANT_SWIFT_CODE: str = "HDFCINBB123"
+    STRIPE_PUBLISHABLE_KEY: str = ""
+    STRIPE_SECRET_KEY: str = ""
     
     class Config:
         env_file = ".env"
         case_sensitive = True
+        extra = "allow"
 
 
 settings = Settings()

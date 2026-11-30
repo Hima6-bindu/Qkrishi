@@ -30,7 +30,7 @@ export default function Dashboard() {
                 <Zap className="w-5 h-5 animate-pulse" />
               </Link>
               
-              <Link to="/problems/E01" className="btn-secondary text-lg px-8 py-3 inline-flex items-center space-x-2 shadow-2xl shadow-purple-500/30 hover:shadow-purple-500/50">
+              <Link to="/problems/A01" className="btn-secondary text-lg px-8 py-3 inline-flex items-center space-x-2 shadow-2xl shadow-purple-500/30 hover:shadow-purple-500/50">
                 <Binary className="w-5 h-5" />
                 <span>Try Demo</span>
               </Link>
